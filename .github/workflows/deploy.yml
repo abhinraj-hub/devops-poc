@@ -17,3 +17,11 @@ jobs:
             docker build -t $img:${{ github.sha }} -t $img:latest app/$s
             docker push --all-tags $img
           done
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    env:
+      KUBECONFIG: /home/ec2-user/.kube/config
+    steps:
+      - uses: actions/checkout@v4
+      - run: helm upgrade --install app helm/app -n app --set tag=${{ github.sha }} --wait --timeout 3m

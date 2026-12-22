@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-config}
+data: {DB_HOST: db}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.repo }}-api:{{ .Values.tag }}"
+          ports: [{containerPort: 5000}]
+          envFrom: [{configMapRef: {name: app-config}}]
+          env:
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-secret, key: password}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+          readinessProbe: {httpGet: {path: /api/ready, port: 5000}}
+          livenessProbe: {httpGet: {path: /api/health, port: 5000}, initialDelaySeconds: 10}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: api}
+spec:
+  selector: {app: api}
+  ports: [{port: 5000}]
