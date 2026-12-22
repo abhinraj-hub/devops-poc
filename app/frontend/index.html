@@ -1,0 +1,7 @@
+<h1>DevOps PoC</h1>
+<p id="out">Loading...</p>
+<script>
+fetch("/api/visits").then(r => r.json())
+  .then(d => out.textContent = "Visits: " + d.visits)
+  .catch(() => out.textContent = "API error");
+</script>

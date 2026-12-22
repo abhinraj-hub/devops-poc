@@ -1,0 +1,19 @@
+name: build-deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: |
+          for s in api frontend; do
+            img=ghcr.io/abhinraj-hub/devops-poc-$s
+            docker build -t $img:${{ github.sha }} -t $img:latest app/$s
+            docker push --all-tags $img
+          done
