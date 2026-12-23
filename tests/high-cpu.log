@@ -1,0 +1,18 @@
+2026-12-23 01:10:38 Starting CPU stress in api-5bc5575b5b-n4s5g
+01:13:39 ALERT FIRING: AppHighCPU (detected after 181s)
+NAME                        CPU(cores)   MEMORY(bytes)   
+api-5bc5575b5b-n4s5g        301m         43Mi            
+api-5bc5575b5b-xc75g        1m           40Mi            
+db-586b8fd897-ctr4c         3m           31Mi            
+frontend-5f6999d865-695g4   1m           3Mi             
+Take screenshots, then press Enter to recover...2026-12-23 01:16:19 Mitigation: restarting api-5bc5575b5b-n4s5g
+pod "api-5bc5575b5b-n4s5g" deleted from app namespace
+command terminated with exit code 137
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "api" successfully rolled out
+2026-12-23 01:16:22 Recovered
+NAME                        READY   STATUS    RESTARTS   AGE
+api-5bc5575b5b-2dk94        1/1     Running   0          2s
+api-5bc5575b5b-xc75g        1/1     Running   0          6m17s
+db-586b8fd897-ctr4c         1/1     Running   0          14h
+frontend-5f6999d865-695g4   1/1     Running   0          14h

@@ -1,0 +1,34 @@
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+kubeEtcd: {enabled: false}
+grafana:
+  admin: {existingSecret: grafana-admin}
+  additionalDataSources:
+    - {name: Loki, type: loki, url: "http://loki.monitoring:3100"}
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: api
+        kubernetes_sd_configs: [{role: pod, namespaces: {names: [app]}}]
+        relabel_configs:
+          - {source_labels: [__meta_kubernetes_pod_label_app], regex: api, action: keep}
+          - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+additionalPrometheusRulesMap:
+  app-rules:
+    groups:
+      - name: app
+        rules:
+          - record: app:requests:rate5m
+            expr: sum(rate(app_requests_total[5m]))
+          - alert: AppHighCPU
+            expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="app",container!=""}[2m])) > 0.2
+            for: 1m
+          - alert: AppCrashLoop
+            expr: kube_pod_container_status_waiting_reason{namespace="app",reason="CrashLoopBackOff"} > 0
+            for: 1m
+          - alert: AppPodRestarts
+            expr: increase(kube_pod_container_status_restarts_total{namespace="app"}[5m]) > 2
+          - alert: AppPodNotReady
+            expr: kube_pod_status_ready{namespace="app",condition="false"} == 1
+            for: 5m

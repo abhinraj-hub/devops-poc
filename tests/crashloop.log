@@ -1,0 +1,30 @@
+11:23:01 Injecting bad startup config
+configmap/app-config patched
+deployment.apps/api restarted
+11:24:41 ALERT FIRING: AppCrashLoop (detected after 100s)
+NAME                        READY   STATUS             RESTARTS      AGE
+api-58497bd94b-n5dwp        0/1     CrashLoopBackOff   4 (13s ago)   100s
+api-5d6967c58-j67p5         1/1     Running            0             46m
+api-5d6967c58-vr2cj         1/1     Running            0             46m
+db-586b8fd897-ctr4c         1/1     Running            0             55m
+frontend-5f6999d865-695g4   1/1     Running            0             46m
+Take screenshots, then press Enter to recover...tests/simulate-crashloop.sh: line 9: read: read error: 0: Input/output error
+2026-12-23 01:10:05 Removing bad config
+configmap/app-config patched
+deployment.apps/api restarted
+Waiting for deployment "api" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "api" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+2026-12-23 01:10:11 Recovered
+NAME                        READY   STATUS        RESTARTS   AGE
+api-5bc5575b5b-n4s5g        1/1     Running       0          3s
+api-5bc5575b5b-xc75g        1/1     Running       0          6s
+api-5d6967c58-j67p5         1/1     Terminating   0          14h
+db-586b8fd897-ctr4c         1/1     Running       0          14h
+frontend-5f6999d865-695g4   1/1     Running       0          14h
